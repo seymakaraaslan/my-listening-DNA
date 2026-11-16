@@ -218,3 +218,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Private Spotify exports
+data/raw/
+*.zip
+
+# Python temporary files
+__pycache__/
+.venv/
