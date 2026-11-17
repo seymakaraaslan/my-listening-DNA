@@ -37,3 +37,35 @@ The dataset will consist of my personal Spotify streaming history, requested dir
 **In progress — Data collection stage**
 
 Analysis, findings, and visualizations will be added as the project develops.
+
+
+## 6. Research Hypotheses
+
+### Hypothesis 1: Daytime vs. Nighttime
+H0: My average daily listening time is the same during daytime and nighttime.
+
+H1: My average daily listening time differs between daytime and nighttime.
+
+Daytime: 08:00–19:59
+Nighttime: 20:00–07:59
+
+### Hypothesis 2: Weekdays vs. Weekends
+H0: My average daily listening time is the same on weekdays and weekends.
+
+H1: My average daily listening time differs between weekdays and weekends.
+
+### Research Question 3: Listening Trends
+How does my listening time change across weeks and months?
+
+## 7. Analysis Plan
+
+1. Import and combine Spotify streaming history files.
+2. Clean missing values and convert timestamps.
+3. Calculate listening duration in minutes.
+4. Group listening records by day and time period.
+5. Visualize listening patterns using charts.
+6. Select appropriate statistical tests based on the data.
+7. Interpret findings and discuss limitations.
+
+Note: Results will be added after receiving the actual Spotify dataset.
+
