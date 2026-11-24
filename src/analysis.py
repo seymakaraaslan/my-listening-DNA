@@ -2,6 +2,8 @@
 # Data loading and cleaning
 
 import pandas as pd
+import mpmath as mp
+import matplotlib.pyplot as plt
 from pathlib import Path
 
 DATA_FOLDER = Path(__file__).resolve().parents[1] / "data" / "raw"
@@ -56,11 +58,164 @@ def clean_data(data):
     )
 
     # Weekday and weekend categories
-    data["dayType"] = data["endTime"].dt.dayofweek.apply(
+    data["dayType"] = data["endTime"].dt.day_of_week.apply(
         lambda day: "Weekend" if day >= 5 else "Weekday"
     )
 
     return data
+
+
+def create_visualizations(data):
+    output = DATA_FOLDER.parent.parent / "figures"
+    output.mkdir(exist_ok=True)
+
+    # 1. Daytime vs Nighttime
+    period = data.groupby("timePeriod")["minutesPlayed"].sum() / 60
+
+    period.plot(kind="bar", color=["#1DB954", "#34495E"])
+    plt.title("Daytime vs Nighttime Listening")
+    plt.ylabel("Total Listening Hours")
+    plt.xlabel("")
+    plt.xticks(rotation=0)
+    plt.tight_layout()
+    plt.savefig(output / "day_night.png")
+    plt.close()
+
+    # 2. Monthly listening trends
+    monthly = data.groupby("month")["minutesPlayed"].sum() / 60
+
+    monthly.plot(kind="line", marker="o", color="#1DB954")
+    plt.title("Monthly Listening Trends")
+    plt.ylabel("Listening Hours")
+    plt.xlabel("Month")
+    plt.xticks(rotation=45)
+    plt.tight_layout()
+    plt.savefig(output / "monthly_trends.png")
+    plt.close()
+
+    # 3. Top 10 artists
+    artists = data.groupby("artistName")["minutesPlayed"].sum() / 60
+    artists = artists.nlargest(10).sort_values()
+
+    artists.plot(kind="barh", color="#1DB954")
+    plt.title("Top 10 Most Listened Artists")
+    plt.xlabel("Listening Hours")
+    plt.ylabel("Artist")
+    plt.tight_layout()
+    plt.savefig(output / "top_artists.png")
+    plt.close()
+
+    # 4. Weekday vs Weekend
+    daily = data.groupby("date")["minutesPlayed"].sum()
+
+    daily.index = pd.to_datetime(daily.index)
+
+    # Include days with no recorded listening
+    all_dates = pd.date_range(daily.index.min(), daily.index.max())
+    daily = daily.reindex(all_dates, fill_value=0)
+
+    daily = daily.to_frame(name="minutesPlayed")
+
+    daily["dayType"] = daily.index.day_of_week.map(
+        lambda day: "Weekend" if day >= 5 else "Weekday"
+    )
+
+    averages = daily.groupby("dayType")["minutesPlayed"].mean()
+
+    averages.plot(kind="bar", color=["#1DB954", "#34495E"])
+    plt.title("Weekday vs Weekend Listening")
+    plt.ylabel("Average Daily Listening Minutes")
+    plt.xlabel("")
+    plt.xticks(rotation=0)
+    plt.tight_layout()
+    plt.savefig(output / "weekday_weekend.png")
+    plt.close()
+
+    # 5. Hourly listening patterns
+    hourly = data.groupby("hour")["minutesPlayed"].sum() / 60
+    hourly = hourly.reindex(range(24), fill_value=0)
+
+    hourly.plot(kind="bar", color="#1DB954")
+    plt.title("Listening Patterns by Hour")
+    plt.xlabel("Hour of Day")
+    plt.ylabel("Total Listening Hours")
+    plt.xticks(rotation=0)
+    plt.tight_layout()
+    plt.savefig(output / "hourly_patterns.png")
+    plt.close()
+
+    print("Charts saved successfully!")
+
+
+def hypothesis_testing(data):
+
+    dates = pd.date_range(
+        pd.to_datetime(data["date"]).min(),
+        pd.to_datetime(data["date"]).max()
+    )
+
+    def p_value(t, df):
+        x = df / (df + t**2)
+        return float(mp.betainc(
+            df / 2, 0.5, 0, x, regularized=True
+        ))
+
+    # Hypothesis 1: Paired t-test
+    daily_period = data.groupby(
+        ["date", "timePeriod"]
+    )["minutesPlayed"].sum().unstack(fill_value=0)
+
+    daily_period.index = pd.to_datetime(daily_period.index)
+
+    daily_period = daily_period.reindex(
+        index=dates,
+        columns=["Daytime", "Nighttime"],
+        fill_value=0
+    )
+
+    differences = (
+        daily_period["Daytime"] - daily_period["Nighttime"]
+    )
+
+    n = len(differences)
+    t1 = differences.mean() / (differences.std() / n**0.5)
+    p1 = p_value(t1, n - 1)
+
+    print("\nHypothesis 1: Daytime vs Nighttime")
+    print("Daytime mean:", round(daily_period["Daytime"].mean(), 2))
+    print("Nighttime mean:", round(daily_period["Nighttime"].mean(), 2))
+    print("T-statistic:", round(t1, 4))
+    print("P-value:", p1)
+    print("Reject H0" if p1 < 0.05 else "Fail to reject H0")
+
+    # Hypothesis 2: Welch's t-test
+    daily = data.groupby("date")["minutesPlayed"].sum()
+    daily.index = pd.to_datetime(daily.index)
+    daily = daily.reindex(dates, fill_value=0)
+
+    weekday = daily[daily.index.day_of_week < 5]
+    weekend = daily[daily.index.day_of_week >= 5]
+
+    n1 = len(weekday)
+    n2 = len(weekend)
+
+    v1 = weekday.var() / n1
+    v2 = weekend.var() / n2
+
+    t2 = (weekday.mean() - weekend.mean()) / (v1 + v2)**0.5
+
+    df = (v1 + v2)**2 / (
+        v1**2 / (n1 - 1) + v2**2 / (n2 - 1)
+    )
+
+    p2 = p_value(t2, df)
+
+    print("\nHypothesis 2: Weekday vs Weekend")
+    print("Weekday mean:", round(weekday.mean(), 2))
+    print("Weekend mean:", round(weekend.mean(), 2))
+    print("T-statistic:", round(t2, 4))
+    print("P-value:", p2)
+    print("Reject H0" if p2 < 0.05 else "Fail to reject H0")
 
 
 def main():
@@ -79,6 +234,8 @@ def main():
     print("Unique tracks:", data["trackName"].nunique())
 
     print(data.head())
+    create_visualizations(data)
+    hypothesis_testing(data)
 
 
 if __name__ == "__main__":
