@@ -159,7 +159,11 @@ def hypothesis_testing(data):
         return float(mp.betainc(
             df / 2, 0.5, 0, x, regularized=True
         ))
-
+    def critical_t(df):
+        return float(mp.findroot(
+            lambda t: p_value(t, df) - 0.05,
+            (1.9, 2.1)
+        ))
     # Hypothesis 1: Paired t-test
     daily_period = data.groupby(
         ["date", "timePeriod"]
@@ -180,6 +184,17 @@ def hypothesis_testing(data):
     n = len(differences)
     t1 = differences.mean() / (differences.std() / n**0.5)
     p1 = p_value(t1, n - 1)
+    margin1 = critical_t(n - 1) * differences.std() / n**0.5
+
+    print("95% Confidence Interval:",
+          round(differences.mean() - margin1, 2),
+          "to",
+          round(differences.mean() + margin1, 2))
+    print("Sample size:", n)
+    print("Degrees of freedom:", n - 1)
+    print("Mean difference:", round(differences.mean(), 2))
+    print("Effect size (Cohen's dz):",
+          round(differences.mean() / differences.std(), 4))
 
     print("\nHypothesis 1: Daytime vs Nighttime")
     print("Daytime mean:", round(daily_period["Daytime"].mean(), 2))
@@ -209,6 +224,24 @@ def hypothesis_testing(data):
     )
 
     p2 = p_value(t2, df)
+    mean_diff = weekday.mean() - weekend.mean()
+    margin2 = critical_t(df) * (v1 + v2)**0.5
+
+    print("95% Confidence Interval:",
+          round(mean_diff - margin2, 2),
+          "to",
+          round(mean_diff + margin2, 2))
+    pooled_sd = (
+    ((n1 - 1) * weekday.var() +
+    (n2 - 1) * weekend.var()) / (n1 + n2 - 2)
+    )**0.5
+
+    print("Weekday sample size:", n1)
+    print("Weekend sample size:", n2)
+    print("Degrees of freedom:", round(df, 2))
+    print("Mean difference:", round(weekday.mean() - weekend.mean(), 2))
+    print("Effect size (Cohen's d):",
+          round((weekday.mean() - weekend.mean()) / pooled_sd, 4))
 
     print("\nHypothesis 2: Weekday vs Weekend")
     print("Weekday mean:", round(weekday.mean(), 2))
@@ -233,10 +266,14 @@ def main():
     print("Unique artists:", data["artistName"].nunique())
     print("Unique tracks:", data["trackName"].nunique())
 
-    print(data.head())
+    print("Observation start:", data["date"].min())
+    print("Observation end:", data["date"].max())
+    print("Total observation days:",
+          (data["date"].max() - data["date"].min()).days + 1)
     create_visualizations(data)
     hypothesis_testing(data)
 
 
 if __name__ == "__main__":
     main()
+
