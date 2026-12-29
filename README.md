@@ -34,6 +34,9 @@ The dataset was obtained directly from Spotify through a personal data request.
 | Unique artists | 838 |
 | Unique track names | 2,001 |
 | Data retention rate | 99.01% |
+| Observation start | 2025-11-18 |
+| Observation end | 2026-11-19 |
+| Total observation days | 367 |
 
 ### Dataset Variables
 
@@ -150,6 +153,11 @@ The significance level was set to 0.05 for both statistical tests.
 | Nighttime mean | 35.69 minutes |
 | T-statistic | 3.367 |
 | P-value | 0.00084 |
+| Sample size (paired days) | 367 |
+| Degrees of freedom | 366 |
+| Mean difference | 12.70 minutes |
+| 95% confidence interval | [5.28, 20.11] minutes |
+| Effect size (Cohen's dz) | 0.1758 |
 | Decision | Reject H0 |
 
 Since the p-value is below 0.05, the null hypothesis is rejected.
@@ -157,6 +165,7 @@ Since the p-value is below 0.05, the null hypothesis is rejected.
 The results provide statistically significant evidence of a difference between daytime and nighttime listening durations under the assumptions of the test.
 
 On average, I listen to approximately 35.6% more music during daytime.
+The 95% confidence interval ranges from 5.28 to 20.11 minutes and excludes zero, supporting the statistically significant difference. However, Cohen's dz of 0.1758 indicates a small standardized effect size. This demonstrates that statistical significance does not necessarily imply a large practical difference.
 
 ### Hypothesis 2: Weekday vs. Weekend
 
@@ -172,6 +181,12 @@ On average, I listen to approximately 35.6% more music during daytime.
 | Weekend mean | 76.48 minutes |
 | T-statistic | 1.0683 |
 | P-value | 0.28668 |
+| Weekday sample size | 263 |
+| Weekend sample size | 104 |
+| Degrees of freedom | 200.07 |
+| Mean difference | 10.59 minutes |
+| 95% confidence interval | [-8.96, 30.15] minutes |
+| Effect size (Cohen's d) | 0.1205 |
 | Decision | Fail to reject H0 |
 
 Since the p-value is greater than 0.05, the null hypothesis cannot be rejected.
@@ -179,9 +194,11 @@ Since the p-value is greater than 0.05, the null hypothesis cannot be rejected.
 Although the observed weekday average is higher, there is insufficient statistical evidence to conclude that average listening duration differs between weekdays and weekends.
 
 This does not prove that the two averages are equal.
+The 95% confidence interval ranges from -8.96 to 30.15 minutes and includes zero, which is consistent with the hypothesis test result. Cohen's d of 0.1205 indicates a small standardized effect size. Therefore, the observed difference should be interpreted cautiously.
 
 ## 7. Key Findings
-
+- The analysis covers 367 calendar days, from November 18, 2025, to November 19, 2026.
+- Both comparisons show small standardized effect sizes, highlighting the importance of considering practical significance alongside statistical significance.
 - My Spotify listening history contains more than 514 hours of music consumption.
 - Daytime listening is approximately 35.6% higher than nighttime listening on a daily average basis.
 - The daytime and nighttime difference is statistically significant under the test assumptions.
